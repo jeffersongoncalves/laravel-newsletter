@@ -43,10 +43,10 @@ class NewsletterServiceProvider extends PackageServiceProvider
             return;
         }
 
-        $this->app->booted(function (): void {
-            $schedule = $this->app->make(Schedule::class);
-
+        // Hooked on resolve, not made here: building the scheduler on every web
+        // request is wasted work, only `schedule:*` commands need it.
+        $this->app->booted(fn () => $this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {
             $schedule->command(SendScheduledNewslettersCommand::class)->hourly();
-        });
+        }));
     }
 }
